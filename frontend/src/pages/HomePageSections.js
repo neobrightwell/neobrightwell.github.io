@@ -225,3 +225,57 @@ export function RoadhouseStrip({ posts, t = noop }) {
     </section>
   );
 }
+
+// Static route + label defaults for the "New around here?" guide. Destinations
+// stay fixed in code; only labels + descriptions are editable via the Pages CMS.
+const GUIDE_ITEMS = [
+  { to: "/archive",     keyLabel: "guide_music_label",       defaultLabel: "Start with the music",
+    keyDesc: "guide_music_desc",       defaultDesc: "Enter the four album rooms and hear the records first." },
+  { to: "/library",     keyLabel: "guide_library_label",     defaultLabel: "Read the lyrics and poems",
+    keyDesc: "guide_library_desc",     defaultDesc: "Visit the Library for songs, fragments, and recovered texts." },
+  { to: "/observatory", keyLabel: "guide_observatory_label", defaultLabel: "See the world of the Neoverse",
+    keyDesc: "guide_observatory_desc", defaultDesc: "Browse paintings, symbols, photographs, and visual artifacts." },
+  { to: "/roadhouse",   keyLabel: "guide_roadhouse_label",   defaultLabel: "Catch up on what’s new",
+    keyDesc: "guide_roadhouse_desc",   defaultDesc: "Go to the Roadhouse for recent releases, field notes, and news." },
+  { to: "/invocation",  keyLabel: "guide_invocation_label",  defaultLabel: "Join the Invocation",
+    keyDesc: "guide_invocation_desc",  defaultDesc: "Leave your email for new music, dispatches, and announcements." },
+];
+
+export function NewHereGuide({ t = noop }) {
+  return (
+    <section className="mx-auto max-w-[820px] px-4 sm:px-6 mt-24 sm:mt-28">
+      <div className="flex items-center gap-3 mb-3">
+        <StarMark size={11} className="text-[rgba(199,168,106,0.8)]" />
+        <p className="font-mono tracking-archival text-[10.5px] text-[rgba(199,194,184,0.6)]">
+          {t("guide_eyebrow", "New around here?")}
+        </p>
+      </div>
+      <h2 className="font-serif text-3xl sm:text-4xl text-[rgba(231,224,214,0.95)] leading-tight">
+        {t("guide_headline", "Begin exploring here.")}
+      </h2>
+      <ul className="mt-8 space-y-2">
+        {GUIDE_ITEMS.map(({ to, keyLabel, defaultLabel, keyDesc, defaultDesc }) => (
+          <li key={to}>
+            <Link
+              to={to}
+              className="group flex items-start gap-3 rounded-lg px-3 py-3 -mx-3 transition-colors hover:bg-[rgba(199,168,106,0.06)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[rgba(199,168,106,0.5)]"
+            >
+              <span
+                aria-hidden="true"
+                className="mt-[10px] inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[rgba(199,168,106,0.75)] group-hover:bg-[rgba(199,168,106,1)] transition-colors"
+              />
+              <p className="font-serif text-lg sm:text-xl leading-[1.6] text-[rgba(231,224,214,0.78)]">
+                <span className="text-[rgba(199,168,106,0.95)] group-hover:text-[rgba(199,168,106,1)] transition-colors">
+                  {t(keyLabel, defaultLabel)}
+                </span>
+                {" — "}
+                {t(keyDesc, defaultDesc)}
+              </p>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+

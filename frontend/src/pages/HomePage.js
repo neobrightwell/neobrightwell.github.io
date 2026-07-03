@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from "react";
-import { InvocationForm } from "@/components/neoverse/InvocationForm";
 import { fetchAlbums, fetchRoadhouse } from "@/api/client";
 import { usePageContent } from "@/hooks/usePageContent";
 import {
@@ -8,6 +7,7 @@ import {
   PortalsSection,
   AlbumsStrip,
   RoadhouseStrip,
+  NewHereGuide,
 } from "./HomePageSections";
 
 export default function HomePage() {
@@ -35,9 +35,7 @@ export default function HomePage() {
       <PortalsSection t={t} />
       <AlbumsStrip albums={albums} t={t} />
       <RoadhouseStrip posts={latest} t={t} />
-      <section className="mx-auto max-w-[860px] px-4 sm:px-6 mt-24">
-        <InvocationForm source="homepage" />
-      </section>
+      <NewHereGuide t={t} />
     </div>
   );
 }

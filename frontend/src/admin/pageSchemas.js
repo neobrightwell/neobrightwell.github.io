@@ -73,6 +73,23 @@ export const PAGE_SCHEMAS = {
           { name: "roadhouse_strip_link_label", label: "Bulletin link label", type: "text", default: "The bulletin board \u2192" },
         ],
       },
+      {
+        title: "\u201cNew around here?\u201d guide",
+        fields: [
+          { name: "guide_eyebrow",  label: "Eyebrow",  type: "text", default: "New around here?" },
+          { name: "guide_headline", label: "Headline", type: "text", default: "Begin exploring here." },
+          { name: "guide_music_label",       label: "1 \u2014 label", type: "text", default: "Start with the music" },
+          { name: "guide_music_desc",        label: "1 \u2014 description", type: "text", default: "Enter the four album rooms and hear the records first." },
+          { name: "guide_library_label",     label: "2 \u2014 label", type: "text", default: "Read the lyrics and poems" },
+          { name: "guide_library_desc",      label: "2 \u2014 description", type: "text", default: "Visit the Library for songs, fragments, and recovered texts." },
+          { name: "guide_observatory_label", label: "3 \u2014 label", type: "text", default: "See the world of the Neoverse" },
+          { name: "guide_observatory_desc",  label: "3 \u2014 description", type: "text", default: "Browse paintings, symbols, photographs, and visual artifacts." },
+          { name: "guide_roadhouse_label",   label: "4 \u2014 label", type: "text", default: "Catch up on what\u2019s new" },
+          { name: "guide_roadhouse_desc",    label: "4 \u2014 description", type: "text", default: "Go to the Roadhouse for recent releases, field notes, and news." },
+          { name: "guide_invocation_label",  label: "5 \u2014 label", type: "text", default: "Join the Invocation" },
+          { name: "guide_invocation_desc",   label: "5 \u2014 description", type: "text", default: "Leave your email for new music, dispatches, and announcements." },
+        ],
+      },
     ],
   },
 
