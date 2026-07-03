@@ -77,7 +77,7 @@ export const PAGE_SCHEMAS = {
         title: "\u201cNew around here?\u201d guide",
         fields: [
           { name: "guide_eyebrow",  label: "Eyebrow",  type: "text", default: "New around here?" },
-          { name: "guide_headline", label: "Headline", type: "text", default: "Begin exploring here." },
+          { name: "guide_headline", label: "Headline", type: "text", default: "Begin exploring." },
           { name: "guide_music_label",       label: "1 \u2014 label", type: "text", default: "Start with the music" },
           { name: "guide_music_desc",        label: "1 \u2014 description", type: "text", default: "Enter the four album rooms and hear the records first." },
           { name: "guide_library_label",     label: "2 \u2014 label", type: "text", default: "Read the lyrics and poems" },

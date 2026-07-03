@@ -251,7 +251,7 @@ export function NewHereGuide({ t = noop }) {
         </p>
       </div>
       <h2 className="font-serif text-3xl sm:text-4xl text-[rgba(231,224,214,0.95)] leading-tight">
-        {t("guide_headline", "Begin exploring here.")}
+        {t("guide_headline", "Begin exploring.")}
       </h2>
       <ul className="mt-8 space-y-2">
         {GUIDE_ITEMS.map(({ to, keyLabel, defaultLabel, keyDesc, defaultDesc }) => (
