@@ -15,15 +15,22 @@ import {
   AlbumTabs,
 } from "./AlbumPageParts";
 
-const ATMO_MAP = {
-  "neon-rodeo": { wash: "blue", tagline: "the desert highway" },
-  "an-american-reckoning": { wash: "fire", tagline: "the fire and the testimony" },
-  "we-didnt-survive-to-be-quiet": { wash: "archive", tagline: "the archive of survivors" },
-  "burn-bright-stay-free": {
-    wash: "liberation",
-    tagline: "liberation • endurance • transformation",
-  },
-  default: { wash: "blue", tagline: "" },
+// Resolves an album.atmosphere value to a CSS wash class.
+// - Accepts new wash names directly: "blue", "fire", "archive", "liberation", "threshold", "default"
+// - Accepts legacy album-slug aliases (for backwards compat with existing DB records)
+// - Anything unknown falls back to "blue"
+// The on-page tagline now comes from `album.subtitle` (no more hardcoded taglines here).
+const ATMO_ALIASES = {
+  "neon-rodeo": "blue",
+  "an-american-reckoning": "fire",
+  "we-didnt-survive-to-be-quiet": "archive",
+  "burn-bright-stay-free": "liberation",
+};
+const KNOWN_WASHES = new Set(["blue", "fire", "archive", "liberation", "threshold", "default"]);
+const resolveWash = (atmo) => {
+  const v = atmo || "default";
+  if (KNOWN_WASHES.has(v)) return v === "default" ? "blue" : v;
+  return ATMO_ALIASES[v] || "blue";
 };
 
 export default function AlbumPage() {
@@ -52,7 +59,7 @@ export default function AlbumPage() {
   if (err) return <AlbumNotFound />;
   if (!album) return <AlbumSkeleton />;
 
-  const atmo = ATMO_MAP[album.atmosphere] || ATMO_MAP.default;
+  const atmo = { wash: resolveWash(album.atmosphere), tagline: album.subtitle || "" };
 
   return (
     <div className="relative">

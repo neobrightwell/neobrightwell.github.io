@@ -44,12 +44,23 @@ class RecoveredFragment(NeoverseBase):
 
 
 # ---------- Album ----------
+# Color palettes ("washes") defined in CSS at .neo-wash-*. New albums pick
+# one of these directly via the admin form. Legacy album-slug values
+# (neon-rodeo, an-american-reckoning, etc.) are still accepted and mapped
+# to the underlying wash on the frontend for backwards compatibility.
 ALBUM_ATMOSPHERES = (
+    "blue",
+    "fire",
+    "archive",
+    "liberation",
+    "threshold",
+    "default",
+    # Legacy album-name aliases — retained so existing production data
+    # continues to render correctly after redeploy.
     "neon-rodeo",
     "an-american-reckoning",
     "we-didnt-survive-to-be-quiet",
     "burn-bright-stay-free",
-    "default",
 )
 
 

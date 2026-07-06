@@ -14,6 +14,22 @@ const slugify = (s = "") =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 
+// One-time normalization applied when loading a doc into the admin form.
+// Currently maps legacy album `atmosphere` slugs to the new color-palette
+// wash names so the dropdown shows a selected value instead of appearing
+// blank for existing records.
+const LEGACY_ATMOSPHERE_ALIASES = {
+  "neon-rodeo": "blue",
+  "an-american-reckoning": "fire",
+  "we-didnt-survive-to-be-quiet": "archive",
+  "burn-bright-stay-free": "liberation",
+};
+const normalizeIncoming = (resource, doc) => {
+  if (resource !== "albums" || !doc) return doc;
+  const mapped = LEGACY_ATMOSPHERE_ALIASES[doc.atmosphere];
+  return mapped ? { ...doc, atmosphere: mapped } : doc;
+};
+
 // Recursively strip UI-only `_key` fields (added by ListField) from a
 // payload before sending to the backend. Kept out of ListField's onChange
 // path so React row keys remain stable between keystrokes — see the
@@ -56,7 +72,7 @@ export default function AdminContentEdit() {
       .then((items) => {
         if (cancelled) return;
         const found = items.find((i) => i.id === id);
-        if (found) setForm({ ...defaults, ...found });
+        if (found) setForm({ ...defaults, ...normalizeIncoming(resource, found) });
         else setErr("Not found");
       })
       .catch((e) => {
