@@ -14,6 +14,23 @@ const slugify = (s = "") =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 
+// Recursively strip UI-only `_key` fields (added by ListField) from a
+// payload before sending to the backend. Kept out of ListField's onChange
+// path so React row keys remain stable between keystrokes — see the
+// comment in ListField for why.
+const stripListKeysDeep = (v) => {
+  if (Array.isArray(v)) return v.map(stripListKeysDeep);
+  if (v && typeof v === "object") {
+    const out = {};
+    for (const [k, val] of Object.entries(v)) {
+      if (k === "_key") continue;
+      out[k] = stripListKeysDeep(val);
+    }
+    return out;
+  }
+  return v;
+};
+
 export default function AdminContentEdit() {
   const { resource, id } = useParams();
   const navigate = useNavigate();
@@ -69,7 +86,7 @@ export default function AdminContentEdit() {
   const setField = (name, value) => setForm((f) => ({ ...f, [name]: value }));
 
   const buildPayload = () => {
-    const payload = { ...form };
+    const payload = stripListKeysDeep({ ...form });
     payload.slug = slugify(payload.slug || payload[schema.primary_field] || "untitled");
     return payload;
   };

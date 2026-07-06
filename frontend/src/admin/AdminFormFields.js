@@ -211,20 +211,24 @@ function blankItem(itemFields) {
 }
 
 export function ListField({ field, value = [], onChange }) {
-  // Strip _key on the way out to the API — it's a UI-only concern.
-  const stripKeys = (items) => items.map(({ _key, ...rest }) => rest);
+  // _key is a UI-only field used as a stable React key for each row.
+  // KEEP _key in state throughout the editing session — stripping it on
+  // every onChange causes `ensureKeys` to regenerate keys on re-render,
+  // which remounts the row's DOM and steals focus after each keystroke.
+  // Payloads are cleaned server-bound at final save time (see
+  // `stripListKeysDeep` in AdminContentEdit's buildPayload).
   const items = ensureKeys(value, field.item_fields);
 
-  const addItem = () => onChange(stripKeys([...items, blankItem(field.item_fields)]));
+  const addItem = () => onChange([...items, blankItem(field.item_fields)]);
   const update = (idx, key, v) => {
     const next = items.slice();
     next[idx] = { ...next[idx], [key]: v };
-    onChange(stripKeys(next));
+    onChange(next);
   };
   const remove = (idx) => {
     const next = items.slice();
     next.splice(idx, 1);
-    onChange(stripKeys(next));
+    onChange(next);
   };
 
   return (
