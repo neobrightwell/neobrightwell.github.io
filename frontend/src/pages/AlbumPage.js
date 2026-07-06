@@ -3,6 +3,7 @@ import { useParams, Link } from "react-router-dom";
 import { fetchAlbum } from "@/api/client";
 import { AtmosphereLayer } from "@/components/neoverse/AtmosphereLayer";
 import { IntegratedAudioPlayer } from "@/components/neoverse/IntegratedAudioPlayer";
+import { LyricArtifact } from "@/components/neoverse/LyricArtifact";
 import { sanitizeEmbed } from "@/lib/sanitize";
 import {
   AlbumNotFound,
@@ -94,6 +95,8 @@ export default function AlbumPage() {
         <section className="mt-14">
           <AlbumTabs album={album} sortedSongs={sortedSongs} />
         </section>
+
+        <LyricArtifact album={album} />
       </div>
     </div>
   );

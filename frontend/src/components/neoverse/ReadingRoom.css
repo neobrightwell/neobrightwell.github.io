@@ -1,0 +1,143 @@
+/* Reading Room — dark spotlit space for consulting a lyric booklet.
+ *
+ * All colours reference the Neoverse gold / archival palette used
+ * elsewhere on the site. Nothing here uses raw #FFF or #000; the
+ * "black" of the room is a very slight warm-black to avoid the OLED
+ * void look and match the site's atmosphere.
+ */
+
+.reading-room {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgb(6, 6, 8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Radial spotlight vignette — makes the booklet feel illuminated
+ * from a single overhead source. */
+.reading-room__spotlight {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 50% 42%,
+    rgba(199, 168, 106, 0.08) 0%,
+    rgba(199, 168, 106, 0.03) 25%,
+    rgba(6, 6, 8, 0) 55%
+  );
+  pointer-events: none;
+}
+
+.reading-room__stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-width: min(78vw, 720px);
+  max-height: 84vh;
+  filter: drop-shadow(0 30px 60px rgba(0, 0, 0, 0.65));
+}
+
+.reading-room__page {
+  max-width: 100%;
+  max-height: 84vh;
+  object-fit: contain;
+  border-radius: 4px;
+  pointer-events: none; /* prevent long-press save on mobile */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+}
+
+.reading-room__watermark {
+  position: absolute;
+  inset: 0;
+  background-repeat: repeat;
+  pointer-events: none;
+  mix-blend-mode: overlay;
+  opacity: 0.75;
+}
+
+/* Navigation arrows — visible but restrained, appear on hover. */
+.reading-room__nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 48px;
+  height: 96px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(231, 224, 214, 0.5);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: color 220ms ease, background 220ms ease;
+}
+.reading-room__nav:hover {
+  color: rgba(199, 168, 106, 0.95);
+  background: rgba(199, 168, 106, 0.05);
+}
+.reading-room__nav--left  { left: max(0.5vw, 6px); }
+.reading-room__nav--right { right: max(0.5vw, 6px); }
+
+/* Page counter — small archival typography, bottom-center. */
+.reading-room__counter {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 28px;
+  font-family: "Source Code Pro", ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.24em;
+  color: rgba(199, 194, 184, 0.55);
+}
+
+/* "Return Artifact" — quiet, in a corner. */
+.reading-room__return {
+  position: absolute;
+  right: 22px;
+  top: 22px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid rgba(199, 194, 184, 0.22);
+  border-radius: 6px;
+  background: transparent;
+  color: rgba(231, 224, 214, 0.75);
+  font-family: "Source Code Pro", ui-monospace, monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 220ms ease, border-color 220ms ease, background 220ms ease;
+}
+.reading-room__return:hover {
+  color: rgba(199, 168, 106, 0.95);
+  border-color: rgba(199, 168, 106, 0.4);
+  background: rgba(199, 168, 106, 0.06);
+}
+
+/* Hide the reading room from any print output. Also print a small
+ * notice so the user understands why the page is blank when printing. */
+@media print {
+  .reading-room { display: none !important; }
+  .reading-room *::before { content: none !important; }
+  body::before {
+    content: "This lyric booklet is available for on-screen reading only.";
+    display: block;
+    padding: 4rem 2rem;
+    text-align: center;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 14pt;
+    color: #333;
+  }
+}

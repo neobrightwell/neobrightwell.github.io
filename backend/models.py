@@ -69,6 +69,13 @@ class AlbumIn(NeoverseBase):
     songs: List[Song] = []
     recovered_fragments: List[RecoveredFragment] = []
     embed_html: Optional[str] = None  # album-level embed (Spotify/Bandcamp player)
+    # ---- Lyric artifact (physical booklet -> digital reading room) ----
+    # Uploaded as ordered image pages (data URIs). When at least one page is
+    # present, the album page renders the "Lyric Artifact" card.
+    booklet_pages: List[str] = []
+    booklet_label: Optional[str] = None       # display default: "Original Booklet"
+    booklet_condition: Optional[str] = None   # display default: "Excellent"
+    booklet_status: Optional[str] = None      # display default: "Available for Consultation"
     status: Literal["draft", "published"] = "published"
     sort_order: int = 0
 

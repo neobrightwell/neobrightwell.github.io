@@ -94,6 +94,19 @@ export const SCHEMAS = {
           },
         ],
       },
+      {
+        title: "Lyric Artifact (booklet reading room)",
+        fields: [
+          { name: "booklet_label",     label: "Artifact label",     type: "text",
+            hint: "Defaults to \u201cOriginal Booklet\u201d if left blank. Try \u201cFirst Edition Booklet\u201d, \u201cMaster Copy\u201d, or \u201cHandwritten Draft\u201d." },
+          { name: "booklet_condition", label: "Condition",          type: "text",
+            hint: "Defaults to \u201cExcellent\u201d." },
+          { name: "booklet_status",    label: "Archive status",     type: "text",
+            hint: "Defaults to \u201cAvailable for Consultation\u201d. Set to something like \u201cSealed \u2014 Not Yet Cataloged\u201d to hide the artifact from public view without deleting the pages." },
+          { name: "booklet_pages",     label: "Booklet pages (in reading order)", type: "image_list",
+            hint: "Add each page as an image, in reading order. When at least one page is present, the Lyric Artifact card and Reading Room appear on the album\u2019s public page." },
+        ],
+      },
     ],
   },
 
@@ -249,6 +262,7 @@ export const DEFAULTS_FOR = (resource) => {
     for (const f of section.fields) {
       if (f.type === "list") out[f.name] = [];
       else if (f.type === "tags") out[f.name] = [];
+      else if (f.type === "image_list") out[f.name] = [];
       else if (f.type === "number") out[f.name] = 0;
       else if (f.type === "position") out[f.name] = null;
       else if (f.type === "select") out[f.name] = f.options?.[0]?.value || "";

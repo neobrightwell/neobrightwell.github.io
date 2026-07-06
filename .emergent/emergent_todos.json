@@ -1,18 +1,30 @@
 [
   {
-    "content": "Backend: GET /api/admin/export (content) + GET /api/admin/export/subscribers.csv + POST /api/admin/import",
+    "content": "Backend: add booklet_pages / booklet_label / booklet_condition / booklet_status to AlbumIn",
     "status": "completed"
   },
   {
-    "content": "Frontend api: exportBackup, importBackup, downloadSubscribersCsv helpers",
+    "content": "Admin: add `image_list` field type (add/remove/reorder pages with base64 compression)",
     "status": "completed"
   },
   {
-    "content": "Admin: new AdminBackupPage with download + upload/restore + subscribers CSV button + nav link + route",
+    "content": "Admin: extend album schema with 'Lyric Artifact' section",
     "status": "completed"
   },
   {
-    "content": "Test round-trip end-to-end (export, mutate, import, verify)",
+    "content": "Public: LyricArtifact card component (archival metadata + Enter Reading Room CTA)",
+    "status": "completed"
+  },
+  {
+    "content": "Public: ReadingRoom fullscreen modal (fade in/out, page nav, watermark, anti-copy)",
+    "status": "completed"
+  },
+  {
+    "content": "Wire LyricArtifact into AlbumPage.js",
+    "status": "completed"
+  },
+  {
+    "content": "Test end-to-end + screenshot verification",
     "status": "completed"
   }
 ]

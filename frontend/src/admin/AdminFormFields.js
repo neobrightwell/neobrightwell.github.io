@@ -80,6 +80,12 @@ const RENDERERS = {
   image: ({ field, value, onChange }) => (
     <AdminImageField value={value} onChange={onChange} hint={field.hint} />
   ),
+  // Ordered list of image pages (used for lyric booklets). Each item is a
+  // data URI produced by the same compression pipeline as `image`. UI
+  // supports reorder (up/down), remove, and preview.
+  image_list: ({ field, value, onChange }) => (
+    <ImageListField field={field} value={value} onChange={onChange} />
+  ),
   text: ({ value, onChange }) => (
     <Input type="text" value={value || ""} onChange={(e) => onChange(e.target.value)} className={INPUT_CLASS} />
   ),
@@ -88,6 +94,106 @@ const RENDERERS = {
 export function FieldInput({ field, value, onChange }) {
   const Renderer = RENDERERS[field.type] || RENDERERS.text;
   return <Renderer field={field} value={value} onChange={onChange} />;
+}
+
+// ---------------------------------------------------------------------
+//  ImageListField — reorderable list of image pages for lyric booklets.
+// ---------------------------------------------------------------------
+function ImageListField({ field, value, onChange }) {
+  const pages = Array.isArray(value) ? value : [];
+  const setPages = (next) => onChange(next);
+
+  const addPage = (dataUri) => {
+    if (!dataUri) return;
+    setPages([...pages, dataUri]);
+  };
+  const removePage = (idx) => setPages(pages.filter((_, i) => i !== idx));
+  const movePage = (idx, dir) => {
+    const target = dir === "up" ? idx - 1 : idx + 1;
+    if (target < 0 || target >= pages.length) return;
+    const next = pages.slice();
+    [next[idx], next[target]] = [next[target], next[idx]];
+    setPages(next);
+  };
+
+  return (
+    <div className="space-y-4">
+      {field.hint && (
+        <p className="font-mono text-[10px] text-[rgba(199,194,184,0.55)]">{field.hint}</p>
+      )}
+      {pages.length === 0 && (
+        <p className="rounded-lg border border-dashed border-[rgba(199,194,184,0.18)] px-4 py-6 text-center font-serif italic text-sm text-[rgba(231,224,214,0.55)]">
+          No pages yet. Add booklet pages below in reading order.
+        </p>
+      )}
+      {pages.map((uri, idx) => (
+        <ImageListRow
+          key={idx}
+          index={idx}
+          uri={uri}
+          totalPages={pages.length}
+          onMoveUp={() => movePage(idx, "up")}
+          onMoveDown={() => movePage(idx, "down")}
+          onRemove={() => removePage(idx)}
+        />
+      ))}
+      <div className="pt-2 border-t border-[rgba(199,194,184,0.1)]">
+        <p className="font-mono tracking-archival text-[10px] text-[rgba(199,194,184,0.55)] mb-2">
+          Add page {pages.length + 1}
+        </p>
+        <AdminImageField
+          key={pages.length /* remounts input after each successful add */}
+          value=""
+          onChange={addPage}
+          hint="Uploads compress to ~1600px wide, base64-encoded, stored inline."
+        />
+      </div>
+    </div>
+  );
+}
+
+function ImageListRow({ index, uri, totalPages, onMoveUp, onMoveDown, onRemove }) {
+  return (
+    <div
+      className="flex items-center gap-3 rounded-lg border border-[rgba(199,194,184,0.12)] bg-[rgba(20,22,27,0.4)] p-3"
+      data-testid={`booklet-page-row-${index}`}
+    >
+      <img
+        src={uri}
+        alt={`Booklet page ${index + 1}`}
+        className="h-16 w-16 rounded object-cover border border-[rgba(199,194,184,0.14)]"
+        draggable={false}
+      />
+      <div className="flex-1 font-mono tracking-archival text-[10px] text-[rgba(231,224,214,0.85)]">
+        <div>PAGE {String(index + 1).padStart(2, "0")}</div>
+        <div className="text-[rgba(199,194,184,0.55)]">of {totalPages}</div>
+      </div>
+      <div className="flex items-center gap-1">
+        <button
+          type="button"
+          onClick={onMoveUp}
+          disabled={index === 0}
+          aria-label={`Move page ${index + 1} up`}
+          className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-[rgba(199,194,184,0.18)] text-[rgba(231,224,214,0.85)] hover:bg-[rgba(231,224,214,0.04)] hover:text-[rgba(199,168,106,0.95)] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+        >↑</button>
+        <button
+          type="button"
+          onClick={onMoveDown}
+          disabled={index === totalPages - 1}
+          aria-label={`Move page ${index + 1} down`}
+          className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-[rgba(199,194,184,0.18)] text-[rgba(231,224,214,0.85)] hover:bg-[rgba(231,224,214,0.04)] hover:text-[rgba(199,168,106,0.95)] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+        >↓</button>
+        <button
+          type="button"
+          onClick={onRemove}
+          aria-label={`Remove page ${index + 1}`}
+          className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-[rgba(209,75,75,0.4)] text-[rgba(209,75,75,0.9)] hover:bg-[rgba(209,75,75,0.08)] hover:text-[rgba(209,75,75,1)] transition-colors"
+        >
+          <Trash2 size={13} />
+        </button>
+      </div>
+    </div>
+  );
 }
 
 /* Generates a stable per-item key. Used internally by ListField so React
