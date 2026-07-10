@@ -4,8 +4,9 @@ import React from "react";
  * BrandMark — the master Neo Brightwell / Moonshine Disco mark.
  * Renders the NB Skull + Disco Globe artifact, with subtle warm glow.
  */
-export const NB_SKULL_URL =
-  "https://customer-assets.emergentagent.com/job_the-archive-3/artifacts/9q546zz3_IMG_3844.png";
+// Served from the app's own /public directory so this bundle has zero
+// runtime dependencies on Emergent's CDN — remains portable to any host.
+export const NB_SKULL_URL = "/brand/nb-skull.png";
 
 export const BrandMark = ({ size = 32, className = "", glow = true }) => (
   <img
