@@ -1,0 +1,40 @@
+# robots.txt — https://neobrightwell.com
+# All bots (including AI assistants) are welcome to index and reference this site.
+# A curated overview lives at /llms.txt for LLM-based assistants.
+
+User-agent: *
+Allow: /
+
+# Explicit welcome to major AI crawlers.
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-Web
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: CCBot
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+# Do not index admin-only routes.
+Disallow: /admin
+Disallow: /admin/
+
+Sitemap: https://neobrightwell.com/sitemap.xml

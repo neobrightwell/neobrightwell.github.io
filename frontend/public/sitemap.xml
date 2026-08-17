@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://neobrightwell.com/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://neobrightwell.com/archive</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://neobrightwell.com/archive/neon-rodeo</loc><priority>0.8</priority></url>
+  <url><loc>https://neobrightwell.com/archive/an-american-reckoning</loc><priority>0.8</priority></url>
+  <url><loc>https://neobrightwell.com/archive/we-didnt-survive-to-be-quiet</loc><priority>0.8</priority></url>
+  <url><loc>https://neobrightwell.com/archive/burn-bright-stay-free</loc><priority>0.8</priority></url>
+  <url><loc>https://neobrightwell.com/library</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://neobrightwell.com/symbols</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://neobrightwell.com/symbols/selune</loc><priority>0.5</priority></url>
+  <url><loc>https://neobrightwell.com/symbols/crescent-and-star</loc><priority>0.5</priority></url>
+  <url><loc>https://neobrightwell.com/symbols/liminality-glyph</loc><priority>0.5</priority></url>
+  <url><loc>https://neobrightwell.com/symbols/the-eye</loc><priority>0.5</priority></url>
+  <url><loc>https://neobrightwell.com/symbols/the-archive</loc><priority>0.5</priority></url>
+  <url><loc>https://neobrightwell.com/symbols/the-road</loc><priority>0.5</priority></url>
+  <url><loc>https://neobrightwell.com/symbols/fire</loc><priority>0.5</priority></url>
+  <url><loc>https://neobrightwell.com/symbols/the-witness</loc><priority>0.5</priority></url>
+  <url><loc>https://neobrightwell.com/roadhouse</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://neobrightwell.com/observatory</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://neobrightwell.com/invocation</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+</urlset>
