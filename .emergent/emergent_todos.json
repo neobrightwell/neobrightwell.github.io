@@ -1,30 +1,38 @@
 [
   {
-    "content": "Backend: add booklet_pages / booklet_label / booklet_condition / booklet_status to AlbumIn",
+    "content": "Add Pillow to requirements.txt + create backend/thumbnail_utils.py",
     "status": "completed"
   },
   {
-    "content": "Admin: add `image_list` field type (add/remove/reorder pages with base64 compression)",
+    "content": "Add thumbnail fields to models.py",
     "status": "completed"
   },
   {
-    "content": "Admin: extend album schema with 'Lyric Artifact' section",
+    "content": "Add LIST_PROJECTIONS + auto-thumbnail on create/update in server.py",
     "status": "completed"
   },
   {
-    "content": "Public: LyricArtifact card component (archival metadata + Enter Reading Room CTA)",
+    "content": "Create backend/scripts/backfill_thumbnails.py and run it",
     "status": "completed"
   },
   {
-    "content": "Public: ReadingRoom fullscreen modal (fade in/out, page nav, watermark, anti-copy)",
+    "content": "Update AdminContentEdit to fetch full doc by slug",
     "status": "completed"
   },
   {
-    "content": "Wire LyricArtifact into AlbumPage.js",
+    "content": "Update ArchiveDoor + AlbumStripCard to prefer cover_thumbnail",
     "status": "completed"
   },
   {
-    "content": "Test end-to-end + screenshot verification",
+    "content": "Update SymbolsPage to prefer image_thumbnail",
+    "status": "completed"
+  },
+  {
+    "content": "Update ObservatoryPage: grid uses thumbnail, dialog lazy-fetches full by slug",
+    "status": "completed"
+  },
+  {
+    "content": "Verify payload sizes shrunk via curl + smoke screenshots + testing agent",
     "status": "completed"
   }
 ]

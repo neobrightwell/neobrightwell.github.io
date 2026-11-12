@@ -69,11 +69,29 @@ export default function AdminContentEdit() {
     setLoading(true);
     schema.api
       .list({ status: "all" })
-      .then((items) => {
-        if (cancelled) return;
+      .then(async (items) => {
+        if (cancelled) return null;
         const found = items.find((i) => i.id === id);
-        if (found) setForm({ ...defaults, ...normalizeIncoming(resource, found) });
-        else setErr("Not found");
+        if (!found) {
+          setErr("Not found");
+          return null;
+        }
+        // List endpoints return slim docs (no full-res base64 images).
+        // Fetch the detail doc by slug so the edit form has every field,
+        // including cover_image_url / booklet_pages / etc.
+        try {
+          if (typeof schema.api.get === "function" && found.slug) {
+            const full = await schema.api.get(found.slug);
+            return full || found;
+          }
+        } catch {
+          /* fall through to slim doc */
+        }
+        return found;
+      })
+      .then((doc) => {
+        if (cancelled || !doc) return;
+        setForm({ ...defaults, ...normalizeIncoming(resource, doc) });
       })
       .catch((e) => {
         if (!cancelled) setErr(e?.message || "failed to load");

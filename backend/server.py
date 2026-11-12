@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import logging
 import os
+import uuid
 from pathlib import Path
 from typing import Dict, List, Optional
 
@@ -28,6 +29,7 @@ from auth import (
 )
 from db_utils import serialize_doc, serialize_docs
 from email_provider import get_provider
+from thumbnail_utils import generate_thumbnail, is_data_uri
 from models import (
     AdminLoginRequest,
     AdminLoginResponse,
@@ -97,6 +99,91 @@ async def admin_me(admin: dict = Depends(require_admin)):
 # ============================================================
 # Generic CRUD factory
 # ============================================================
+# --- List-view projections ---------------------------------------------
+# Heavy fields (full-resolution base64 images, booklet pages, long-form
+# markdown) are excluded from list endpoints to keep payloads lean. The
+# detail endpoints below never pass a projection, so they still return
+# the complete document.
+#
+# Thumbnails (`*_thumbnail`) are intentionally kept in list responses so
+# the archive doors / constellation / observatory grid remain visually
+# rich without the per-item payload blowing up.
+_HEAVY_SHARED = {"_id": 0}
+
+
+def _project(*exclusions: str) -> dict:
+    out = dict(_HEAVY_SHARED)
+    for field in exclusions:
+        out[field] = 0
+    return out
+
+
+ALBUM_LIST_PROJECTION = _project(
+    "cover_image_url",      # replaced by cover_thumbnail on list cards
+    "hero_image_url",       # only used on the detail page
+    "hero_thumbnail",       # also not needed on list cards
+    "booklet_pages",        # huge — can be dozens of base64 images
+    "lore",                 # long markdown
+    "visual_symbolism",     # long markdown
+    "embed_html",           # audio embed snippet — only on detail
+    "recovered_fragments",  # metadata for detail page
+    "songs",                # tracklist (lyrics, audio) — only on detail
+)
+SYMBOL_LIST_PROJECTION = _project(
+    "image_url",            # replaced by image_thumbnail
+    "glyph_svg",            # inline SVG only used on detail
+    "full_description",     # long markdown
+)
+OBSERVATORY_LIST_PROJECTION = _project(
+    "image_url",            # replaced by image_thumbnail; fetched on dialog open
+    "description",
+    "symbolism",
+)
+ROADHOUSE_LIST_PROJECTION = _project(
+    "image_url",            # replaced by image_thumbnail
+    "body",                 # long markdown — only on detail
+)
+LIBRARY_LIST_PROJECTION = _project(
+    "body",                 # long markdown — only on detail
+    "marginal_notes",
+)
+
+
+# --- Thumbnail auto-generation on save --------------------------------
+# Field pairs (full_field, thumbnail_field) per collection. When the
+# full field is a base64 data URI, we derive a small JPEG/PNG thumbnail
+# server-side before persisting. External URLs are passed through (we
+# can't fetch and resize them without extra network calls).
+_THUMBNAIL_PAIRS: Dict[str, List[tuple]] = {
+    "albums": [("cover_image_url", "cover_thumbnail"), ("hero_image_url", "hero_thumbnail")],
+    "symbols": [("image_url", "image_thumbnail")],
+    "observatory": [("image_url", "image_thumbnail")],
+    "roadhouse": [("image_url", "image_thumbnail")],
+}
+
+
+def _apply_thumbnails(collection: str, doc: dict) -> dict:
+    """Mutates `doc` so each configured image field has a matching
+    thumbnail field. Safe for both create and update paths."""
+    pairs = _THUMBNAIL_PAIRS.get(collection) or []
+    for full_field, thumb_field in pairs:
+        full_val = doc.get(full_field)
+        if is_data_uri(full_val):
+            thumb = generate_thumbnail(full_val)
+            if thumb:
+                doc[thumb_field] = thumb
+        elif not full_val:
+            # Full image cleared — clear thumbnail too.
+            doc[thumb_field] = None
+        # External URL: leave thumbnail as-is (could be previously
+        # generated for a data URI that was later replaced with a URL —
+        # we clear in that case too for consistency).
+        elif isinstance(full_val, str) and not full_val.startswith("data:"):
+            # URL source: no inline thumbnail to derive.
+            doc[thumb_field] = None
+    return doc
+
+
 def _build_filter(status_param: Optional[str]) -> dict:
     if status_param == "all":
         return {}
@@ -118,7 +205,7 @@ async def _ensure_unique_slug(collection: str, slug: str, exclude_id: Optional[s
 @api_router.get("/albums")
 async def list_albums(status_param: Optional[str] = Query(default=None, alias="status")):
     q = _build_filter(status_param)
-    docs = await db.albums.find(q, {"_id": 0}).sort([("sort_order", 1), ("created_at", -1)]).to_list(1000)
+    docs = await db.albums.find(q, ALBUM_LIST_PROJECTION).sort([("sort_order", 1), ("created_at", -1)]).to_list(1000)
     return serialize_docs(docs)
 
 
@@ -134,8 +221,9 @@ async def get_album(slug: str):
 async def create_album(payload: AlbumIn, admin: dict = Depends(require_admin)):
     await _ensure_unique_slug("albums", payload.slug)
     album = Album(**payload.model_dump())
-    await db.albums.insert_one(album.model_dump())
-    return album
+    doc = _apply_thumbnails("albums", album.model_dump())
+    await db.albums.insert_one(doc)
+    return Album(**doc)
 
 
 @api_router.put("/admin/albums/{album_id}", response_model=Album)
@@ -146,6 +234,7 @@ async def update_album(album_id: str, payload: AlbumIn, admin: dict = Depends(re
     if payload.slug != existing.get("slug"):
         await _ensure_unique_slug("albums", payload.slug, exclude_id=album_id)
     merged = {**existing, **payload.model_dump(), "id": album_id, "updated_at": now_iso()}
+    merged = _apply_thumbnails("albums", merged)
     await db.albums.replace_one({"id": album_id}, merged)
     return Album(**merged)
 
@@ -170,7 +259,7 @@ async def list_library(
         q["type"] = type_filter
     if tag:
         q["tags"] = tag
-    docs = await db.library.find(q, {"_id": 0}).sort([("sort_order", 1), ("created_at", -1)]).to_list(1000)
+    docs = await db.library.find(q, LIBRARY_LIST_PROJECTION).sort([("sort_order", 1), ("created_at", -1)]).to_list(1000)
     return serialize_docs(docs)
 
 
@@ -214,7 +303,7 @@ async def delete_library_entry(entry_id: str, admin: dict = Depends(require_admi
 @api_router.get("/symbols")
 async def list_symbols(status_param: Optional[str] = Query(default=None, alias="status")):
     q = _build_filter(status_param)
-    docs = await db.symbols.find(q, {"_id": 0}).sort([("sort_order", 1), ("name", 1)]).to_list(1000)
+    docs = await db.symbols.find(q, SYMBOL_LIST_PROJECTION).sort([("sort_order", 1), ("name", 1)]).to_list(1000)
     return serialize_docs(docs)
 
 
@@ -230,8 +319,9 @@ async def get_symbol(slug: str):
 async def create_symbol(payload: SymbolIn, admin: dict = Depends(require_admin)):
     await _ensure_unique_slug("symbols", payload.slug)
     sym = Symbol(**payload.model_dump())
-    await db.symbols.insert_one(sym.model_dump())
-    return sym
+    doc = _apply_thumbnails("symbols", sym.model_dump())
+    await db.symbols.insert_one(doc)
+    return Symbol(**doc)
 
 
 @api_router.put("/admin/symbols/{symbol_id}", response_model=Symbol)
@@ -242,6 +332,7 @@ async def update_symbol(symbol_id: str, payload: SymbolIn, admin: dict = Depends
     if payload.slug != existing.get("slug"):
         await _ensure_unique_slug("symbols", payload.slug, exclude_id=symbol_id)
     merged = {**existing, **payload.model_dump(), "id": symbol_id, "updated_at": now_iso()}
+    merged = _apply_thumbnails("symbols", merged)
     await db.symbols.replace_one({"id": symbol_id}, merged)
     return Symbol(**merged)
 
@@ -263,7 +354,7 @@ async def list_roadhouse(
     q = _build_filter(status_param)
     if type_filter:
         q["type"] = type_filter
-    docs = await db.roadhouse.find(q, {"_id": 0}).sort([("event_date", -1), ("created_at", -1)]).to_list(1000)
+    docs = await db.roadhouse.find(q, ROADHOUSE_LIST_PROJECTION).sort([("event_date", -1), ("created_at", -1)]).to_list(1000)
     return serialize_docs(docs)
 
 
@@ -279,8 +370,9 @@ async def get_roadhouse_post(slug: str):
 async def create_roadhouse_post(payload: RoadhousePostIn, admin: dict = Depends(require_admin)):
     await _ensure_unique_slug("roadhouse", payload.slug)
     post = RoadhousePost(**payload.model_dump())
-    await db.roadhouse.insert_one(post.model_dump())
-    return post
+    doc = _apply_thumbnails("roadhouse", post.model_dump())
+    await db.roadhouse.insert_one(doc)
+    return RoadhousePost(**doc)
 
 
 @api_router.put("/admin/roadhouse/{post_id}", response_model=RoadhousePost)
@@ -291,6 +383,7 @@ async def update_roadhouse_post(post_id: str, payload: RoadhousePostIn, admin: d
     if payload.slug != existing.get("slug"):
         await _ensure_unique_slug("roadhouse", payload.slug, exclude_id=post_id)
     merged = {**existing, **payload.model_dump(), "id": post_id, "updated_at": now_iso()}
+    merged = _apply_thumbnails("roadhouse", merged)
     await db.roadhouse.replace_one({"id": post_id}, merged)
     return RoadhousePost(**merged)
 
@@ -307,7 +400,7 @@ async def delete_roadhouse_post(post_id: str, admin: dict = Depends(require_admi
 @api_router.get("/observatory")
 async def list_visual_art(status_param: Optional[str] = Query(default=None, alias="status")):
     q = _build_filter(status_param)
-    docs = await db.observatory.find(q, {"_id": 0}).sort([("sort_order", 1), ("created_at", -1)]).to_list(1000)
+    docs = await db.observatory.find(q, OBSERVATORY_LIST_PROJECTION).sort([("sort_order", 1), ("created_at", -1)]).to_list(1000)
     return serialize_docs(docs)
 
 
@@ -323,8 +416,9 @@ async def get_visual_art(slug: str):
 async def create_visual_art(payload: VisualArtIn, admin: dict = Depends(require_admin)):
     await _ensure_unique_slug("observatory", payload.slug)
     art = VisualArt(**payload.model_dump())
-    await db.observatory.insert_one(art.model_dump())
-    return art
+    doc = _apply_thumbnails("observatory", art.model_dump())
+    await db.observatory.insert_one(doc)
+    return VisualArt(**doc)
 
 
 @api_router.put("/admin/observatory/{art_id}", response_model=VisualArt)
@@ -335,6 +429,7 @@ async def update_visual_art(art_id: str, payload: VisualArtIn, admin: dict = Dep
     if payload.slug != existing.get("slug"):
         await _ensure_unique_slug("observatory", payload.slug, exclude_id=art_id)
     merged = {**existing, **payload.model_dump(), "id": art_id, "updated_at": now_iso()}
+    merged = _apply_thumbnails("observatory", merged)
     await db.observatory.replace_one({"id": art_id}, merged)
     return VisualArt(**merged)
 

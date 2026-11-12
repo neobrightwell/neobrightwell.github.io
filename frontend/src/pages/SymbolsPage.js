@@ -250,9 +250,9 @@ export default function SymbolsPage() {
                 style={{ opacity: dim ? 0.35 : 1 }}
               >
                 <span className="relative">
-                  {s.image_url ? (
+                  {(s.image_thumbnail || s.image_url) ? (
                     <img
-                      src={s.image_url}
+                      src={s.image_thumbnail || s.image_url}
                       alt={s.name}
                       className="object-contain transition-all duration-300"
                       style={{
@@ -301,9 +301,9 @@ export default function SymbolsPage() {
               className="group relative overflow-hidden rounded-xl border border-border/70 bg-[hsl(var(--card))] p-5 hover:border-[rgba(199,168,106,0.4)] transition-colors"
             >
               <div className="flex items-center gap-3 mb-3 text-[rgba(199,168,106,0.85)]">
-                {s.image_url ? (
+                {(s.image_thumbnail || s.image_url) ? (
                   <img
-                    src={s.image_url}
+                    src={s.image_thumbnail || s.image_url}
                     alt={s.name}
                     className="h-7 w-7 object-contain"
                     style={{

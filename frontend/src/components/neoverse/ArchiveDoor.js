@@ -29,6 +29,9 @@ const resolveConfig = (atmo) => {
 
 export const ArchiveDoor = ({ album, index = 0 }) => {
   const conf = resolveConfig(album.atmosphere);
+  // Prefer the lightweight thumbnail on list grids; fall back to the full
+  // image for legacy records that haven't been thumbnailed yet.
+  const coverSrc = album.cover_thumbnail || album.cover_image_url;
   // wow moment: sequential illumination via animation-delay
   const style = { animationDelay: `${120 * index}ms` };
   return (
@@ -38,11 +41,11 @@ export const ArchiveDoor = ({ album, index = 0 }) => {
       className="group relative overflow-hidden rounded-2xl border border-border/70 bg-[hsl(var(--card))] p-6 sm:p-7 neo-illuminate transition-transform duration-300 hover:-translate-y-0.5 hover:border-[rgba(199,168,106,0.55)]"
       style={{ ...style, minHeight: "320px" }}
     >
-      {album.cover_image_url && (
+      {coverSrc && (
         <div
           aria-hidden="true"
           className="absolute inset-0 bg-cover bg-center opacity-[0.55] group-hover:opacity-[0.78] transition-opacity duration-500"
-          style={{ backgroundImage: `url('${album.cover_image_url}')` }}
+          style={{ backgroundImage: `url('${coverSrc}')` }}
         />
       )}
       <div

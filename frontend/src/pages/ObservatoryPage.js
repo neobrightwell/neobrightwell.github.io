@@ -1,6 +1,6 @@
 
 import React, { useEffect, useState } from "react";
-import { fetchObservatory } from "@/api/client";
+import { fetchObservatory, fetchArtwork } from "@/api/client";
 import { OBSERVATORY } from "@/constants/testIds";
 import { AspectRatio } from "@/components/ui/aspect-ratio";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
@@ -16,6 +16,22 @@ export default function ObservatoryPage() {
   useEffect(() => {
     fetchObservatory().then(setArt).catch(() => setArt([]));
   }, []);
+
+  // Lazy-fetch the full-resolution artwork when a card is opened. Grid cards
+  // only receive the small thumbnail from the list endpoint, so this
+  // upgrade is required for the modal's cinematic full-size viewing.
+  const openPiece = async (piece) => {
+    setActive(piece);
+    if (piece?.slug && !piece.image_url) {
+      try {
+        const full = await fetchArtwork(piece.slug);
+        // Only swap in if the user is still viewing this piece.
+        setActive((cur) => (cur && cur.slug === full.slug ? { ...cur, ...full } : cur));
+      } catch {
+        /* keep thumbnail as fallback */
+      }
+    }
+  };
 
   return (
     <div className="mx-auto max-w-[1180px] px-4 sm:px-6 pt-14 sm:pt-20 pb-20">
@@ -42,16 +58,16 @@ export default function ObservatoryPage() {
           </p>
         )}
         {art?.map((piece) => (
-          <Dialog key={piece.id} onOpenChange={(o) => setActive(o ? piece : null)}>
+          <Dialog key={piece.id} onOpenChange={(o) => (o ? openPiece(piece) : setActive(null))}>
             <DialogTrigger asChild>
               <button
                 data-testid={OBSERVATORY.art_card}
                 className="group relative overflow-hidden rounded-xl border border-border/70 bg-[hsl(var(--card))] text-left"
               >
                 <AspectRatio ratio={4 / 5} className="overflow-hidden">
-                  {piece.image_url ? (
+                  {(piece.image_thumbnail || piece.image_url) ? (
                     <img
-                      src={piece.image_url}
+                      src={piece.image_thumbnail || piece.image_url}
                       alt={piece.title}
                       className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
                     />
@@ -77,9 +93,17 @@ export default function ObservatoryPage() {
             <DialogContent className="max-w-4xl bg-[hsl(var(--card))] border border-border/70 p-0 overflow-hidden">
               {active && (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-0">
-                  <div className="bg-[#0B0C0F]">
-                    {active.image_url && (
-                      <img src={active.image_url} alt={active.title} className="w-full h-full object-cover max-h-[80vh]" />
+                  <div className="bg-[#0B0C0F] relative min-h-[240px]">
+                    {(active.image_url || active.image_thumbnail) ? (
+                      <img
+                        src={active.image_url || active.image_thumbnail}
+                        alt={active.title}
+                        className="w-full h-full object-cover max-h-[80vh]"
+                      />
+                    ) : (
+                      <div className="absolute inset-0 flex items-center justify-center font-mono tracking-archival text-[10px] text-[rgba(199,194,184,0.45)]">
+                        loading full plate…
+                      </div>
                     )}
                   </div>
                   <div className="p-6 sm:p-8">

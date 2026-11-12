@@ -75,7 +75,9 @@ class AlbumIn(NeoverseBase):
     themes: List[str] = []
     visual_symbolism: Optional[str] = None
     cover_image_url: Optional[str] = None  # external URL or data URI
+    cover_thumbnail: Optional[str] = None  # auto-generated small base64 for list grids
     hero_image_url: Optional[str] = None
+    hero_thumbnail: Optional[str] = None  # auto-generated small base64 for list grids
     streaming_links: List[StreamingLink] = []
     songs: List[Song] = []
     recovered_fragments: List[RecoveredFragment] = []
@@ -127,6 +129,7 @@ class SymbolIn(NeoverseBase):
     full_description: Optional[str] = None  # markdown
     glyph_svg: Optional[str] = None  # inline SVG markup
     image_url: Optional[str] = None  # bitmap glyph URL or data URI (alternative to glyph_svg)
+    image_thumbnail: Optional[str] = None  # auto-generated small base64 for constellation / list
     image_filter: Optional[str] = None  # optional CSS filter, e.g. "invert(1)" for dark-on-light glyphs
     themes: List[str] = []
     related_works: List[str] = []  # album/library slugs
@@ -156,6 +159,7 @@ class RoadhousePostIn(NeoverseBase):
     body: Optional[str] = None
     excerpt: Optional[str] = None
     image_url: Optional[str] = None
+    image_thumbnail: Optional[str] = None  # auto-generated small base64 for list cards
     event_date: Optional[str] = None  # ISO date string
     location: Optional[str] = None
     link: Optional[str] = None  # external link (ticketing / press article)
@@ -175,6 +179,7 @@ class VisualArtIn(NeoverseBase):
     slug: str
     title: str
     image_url: str = ""  # URL or data URI
+    image_thumbnail: Optional[str] = None  # auto-generated small base64 for grid cards
     medium: Optional[str] = None
     year: Optional[str] = None       # surfaced in UI as "Chronology"
     origin: Optional[str] = None     # provenance / place / publication

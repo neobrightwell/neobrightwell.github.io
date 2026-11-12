@@ -154,17 +154,18 @@ export function AlbumsStrip({ albums, t = noop }) {
 }
 
 function AlbumStripCard({ album, index }) {
+  const coverSrc = album.cover_thumbnail || album.cover_image_url;
   return (
     <Link
       to={`/archive/${album.slug}`}
       className="group relative overflow-hidden rounded-xl border border-border/70 bg-[hsl(var(--card))] p-5 hover:border-[rgba(199,168,106,0.45)] transition-colors min-h-[180px]"
       style={{ animationDelay: `${index * 90}ms` }}
     >
-      {album.cover_image_url && (
+      {coverSrc && (
         <div
           aria-hidden="true"
           className="absolute inset-0 bg-cover bg-center opacity-[0.55] group-hover:opacity-[0.78] transition-opacity duration-500"
-          style={{ backgroundImage: `url('${album.cover_image_url}')` }}
+          style={{ backgroundImage: `url('${coverSrc}')` }}
         />
       )}
       <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[rgba(11,12,15,0.95)] via-[rgba(11,12,15,0.55)] to-[rgba(11,12,15,0.30)]" />
